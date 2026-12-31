@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "name": "App",
+    "filename": "app-debug.apk",
+    "size": "98.3 MB",
+    "sizeBytes": 103062335,
+    "downloadUrl": "https://github.com/mathster4-del/apk-host/releases/download/apks/app-debug.apk",
+    "lastUpdated": "2026-12-31"
+  },
+  {
+    "name": "App Debug 1",
+    "filename": "app-debug_1.apk",
+    "size": "30.6 MB",
+    "sizeBytes": 32106827,
+    "downloadUrl": "https://github.com/mathster4-del/apk-host/releases/download/apks/app-debug_1.apk",
+    "lastUpdated": "2026-12-31"
+  }
+]
