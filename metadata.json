@@ -1,0 +1,6 @@
+{
+  "name": "Garvit Gupta APK Hub",
+  "description": "A modern, zero-maintenance static website for hosting and distributing Android APKs, automatically updated via GitHub Actions. All apps and this website are made by Garvit Gupta.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

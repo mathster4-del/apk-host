@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Garvit Gupta APK Hub</title>
+    <meta
+      name="description"
+      content="A modern, zero-maintenance static website for hosting and distributing Android APKs, automatically updated via GitHub Actions. All apps and this website are made by Garvit Gupta."
+    />
+    <meta property="og:title" content="Garvit Gupta APK Hub" />
+    <meta
+      property="og:description"
+      content="Direct Android APK downloads. All apps and this website are made by Garvit Gupta."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0a0d12" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cpath d='M10 15.5a6 6 0 0 1 12 0v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 10 21.5v-6Z' fill='%23052e1e'/%3E%3Cpath d='m12 9 1.6 2.2M20 9l-1.6 2.2' stroke='%23052e1e' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='13.5' cy='15' r='1.1' fill='%2310b981'/%3E%3Ccircle cx='18.5' cy='15' r='1.1' fill='%2310b981'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Top Navigation -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand" aria-label="Garvit Gupta APK Hub home">
+          <svg class="brand-mark" viewBox="0 0 28 28" width="26" height="26" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="#10B981" />
+            <path d="M8.5 14a5.5 5.5 0 0 1 11 0v5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 8.5 19v-5Z" fill="#052E1E" />
+            <path d="m10.5 8 1.5 2M17.5 8 16 10" stroke="#052E1E" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="11.7" cy="13.8" r="1" fill="#10B981" />
+            <circle cx="16.3" cy="13.8" r="1" fill="#10B981" />
+          </svg>
+          <span class="brand-text">Garvit APKs</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#catalog" class="nav-link">Catalog</a>
+          <a href="#install-guide" class="nav-link">Install Guide</a>
+          <a href="#auto-update" class="nav-link">Auto-Update</a>
+        </nav>
+
+        <button type="button" class="btn-header" id="open-about-btn">
+          About
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container">
+          <h1 class="hero-title">Android apps, ready for direct download.</h1>
+          <p class="hero-subtitle">
+            Browse and install official APK builds published straight from the repository.
+            No app store clutter, no redirects — every release stays automatically up to date.
+          </p>
+          <div class="hero-meta" id="hero-meta" aria-live="polite">
+            <span id="stat-count">Loading catalog...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalog & Controls -->
+      <section class="catalog-section" id="catalog" aria-labelledby="catalog-heading">
+        <div class="container">
+          <div class="toolbar">
+            <div class="search-field">
+              <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75" />
+                <path d="m13.5 13.5 4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="Search apps by name or filename..."
+                aria-label="Search apps by name or filename"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button
+                type="button"
+                id="search-clear"
+                class="search-clear"
+                aria-label="Clear search"
+                hidden
+              >
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                  <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="sort-wrapper">
+              <label for="sort-select" class="sr-only">Sort apps</label>
+              <select id="sort-select" class="sort-select" aria-label="Sort apps">
+                <option value="newest">Sort: Newest</option>
+                <option value="name">Sort: Name (A–Z)</option>
+                <option value="size-desc">Sort: Size (Largest)</option>
+                <option value="size-asc">Sort: Size (Smallest)</option>
+              </select>
+              <svg class="sort-chevron" viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="catalog-bar">
+            <h2 id="catalog-heading" class="section-label">Available Releases</h2>
+            <p class="result-count" id="result-count" aria-live="polite"></p>
+          </div>
+
+          <!-- App Grid (Populated via script.js) -->
+          <div class="app-grid" id="app-grid" role="list">
+            <!-- Initial loading skeletons -->
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-top">
+                <div class="skeleton-block skeleton-icon"></div>
+                <div class="skeleton-lines">
+                  <div class="skeleton-block skeleton-title"></div>
+                  <div class="skeleton-block skeleton-sub"></div>
+                </div>
+              </div>
+              <div class="skeleton-block skeleton-meta"></div>
+              <div class="skeleton-block skeleton-btn"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-top">
+                <div class="skeleton-block skeleton-icon"></div>
+                <div class="skeleton-lines">
+                  <div class="skeleton-block skeleton-title"></div>
+                  <div class="skeleton-block skeleton-sub"></div>
+                </div>
+              </div>
+              <div class="skeleton-block skeleton-meta"></div>
+              <div class="skeleton-block skeleton-btn"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-top">
+                <div class="skeleton-block skeleton-icon"></div>
+                <div class="skeleton-lines">
+                  <div class="skeleton-block skeleton-title"></div>
+                  <div class="skeleton-block skeleton-sub"></div>
+                </div>
+              </div>
+              <div class="skeleton-block skeleton-meta"></div>
+              <div class="skeleton-block skeleton-btn"></div>
+            </div>
+          </div>
+
+          <!-- Empty / No Match / Error State -->
+          <div class="state-panel" id="state-panel" hidden>
+            <div class="state-icon" id="state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+                <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3 class="state-title" id="state-title">No APKs available yet</h3>
+            <p class="state-message" id="state-message">
+              Upload an <code>.apk</code> file to the <code>apks/</code> folder on GitHub and the catalog will update automatically.
+            </p>
+            <button type="button" class="btn-secondary" id="state-action" hidden>
+              Clear search
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Install Guide -->
+      <section class="info-section" id="install-guide" aria-labelledby="install-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="install-heading" class="section-heading">How to install an APK on Android</h2>
+            <p class="section-copy">Direct installation takes less than a minute on modern Android devices.</p>
+          </div>
+          <div class="steps-grid">
+            <article class="step-item">
+              <span class="step-number">01</span>
+              <h3 class="step-title">Download the APK</h3>
+              <p class="step-text">Tap the Download APK button on any app above to save the installer directly to your phone.</p>
+            </article>
+            <article class="step-item">
+              <span class="step-number">02</span>
+              <h3 class="step-title">Allow unknown apps</h3>
+              <p class="step-text">Open the downloaded file. If prompted by Android, allow your browser to install apps from this source.</p>
+            </article>
+            <article class="step-item">
+              <span class="step-number">03</span>
+              <h3 class="step-title">Tap Install</h3>
+              <p class="step-text">Confirm the prompt and launch the app. All apps listed here are built and signed by Garvit Gupta.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Zero-Coding Auto-Update Overview -->
+      <section class="info-section" id="auto-update" aria-labelledby="auto-heading">
+        <div class="container">
+          <div class="auto-update-row">
+            <div class="auto-update-copy">
+              <h2 id="auto-heading" class="section-heading">Zero-coding automatic updates</h2>
+              <p class="section-copy">
+                This repository uses a built-in GitHub Actions workflow. Drag and drop any new
+                <code>.apk</code> file into the <code>apks/</code> folder and commit — the workflow
+                extracts its name, calculates the exact file size, regenerates <code>apps.json</code>,
+                and syncs the production bundle into <code>build/</code> automatically.
+              </p>
+            </div>
+            <div class="auto-update-meta">
+              <div class="meta-line">
+                <span class="meta-key">Source folder</span>
+                <code class="meta-value">apks/</code>
+              </div>
+              <div class="meta-line">
+                <span class="meta-key">Manifest</span>
+                <code class="meta-value">apps.json</code>
+              </div>
+              <div class="meta-line">
+                <span class="meta-key">Publish bundle</span>
+                <code class="meta-value">build/</code>
+              </div>
+              <div class="meta-line">
+                <span class="meta-key">Workflow</span>
+                <code class="meta-value">.github/workflows/update-apks.yml</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer with Prominent Creator Credit -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-credit-block">
+          <p class="footer-credit">All apps and this website are made by Garvit Gupta.</p>
+          <p class="footer-sub">Direct APK distribution · Powered by static HTML, CSS, JavaScript, and GitHub Actions.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#catalog" class="footer-link">Catalog</a>
+          <a href="#install-guide" class="footer-link">Install Guide</a>
+          <button type="button" class="footer-link footer-link-btn" id="footer-about-btn">About</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- About & Creator Credits Modal -->
+    <div class="modal-backdrop" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="about-modal-title" class="modal-title">About this APK Hub</h2>
+          <button type="button" class="modal-close" id="close-about-btn" aria-label="Close dialog">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="credit-callout">All apps and this website are made by Garvit Gupta.</p>
+          <p class="modal-text">
+            Every APK listed in this catalog is hosted as a static release file in the repository and served
+            directly to your Android device with no third-party download wrappers or tracking scripts.
+          </p>
+          <div class="modal-details">
+            <div class="modal-detail-row">
+              <span>Adding a new app</span>
+              <span>Drop the <code>.apk</code> into <code>apks/</code> and commit on GitHub.</span>
+            </div>
+            <div class="modal-detail-row">
+              <span>Auto-sync target</span>
+              <span><code>apps.json</code> and <code>build/</code> update automatically.</span>
+            </div>
+            <div class="modal-detail-row">
+              <span>Compatible hosts</span>
+              <span>GitHub Pages, Vercel, Netlify, or any static file server.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary" id="modal-done-btn">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Non-blocking Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
