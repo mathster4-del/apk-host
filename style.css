@@ -233,6 +233,14 @@ select {
   padding: 64px 0 36px;
 }
 
+.hero-kicker {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--accent-hover);
+  letter-spacing: -0.005em;
+}
+
 .hero-title {
   margin: 0;
   max-width: 720px;

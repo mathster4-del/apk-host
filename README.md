@@ -26,20 +26,25 @@ A clean, modern, static website for hosting and distributing Android APKs with *
 
 ## How to Add or Remove an APK (No Coding Required)
 
-1. Open your repository on GitHub.
-2. Navigate to the **`apks/`** folder.
-3. Click **Add file → Upload files**, then **drag and drop** your `.apk` file (for example, `My-Cool-App-v1.0.apk`).
-4. Scroll down and click **Commit changes**.
-5. Wait about 15–30 seconds for the **Update APK Manifest & Build** GitHub Action to finish. It will automatically:
-   - Scan `apks/` for all `.apk` files (and move any `.apk` dropped directly into the top level of `build/` into `apks/`).
-   - Extract the clean **App Name** (using `aapt2`/`aapt` when available, otherwise formatting the filename) and **version**.
-   - Calculate the exact file **size** (e.g., `14.2 MB`).
-   - Record each APK's last updated date from Git history.
-   - Regenerate **`apps.json`** in the repository root.
-   - Sync `index.html`, `style.css`, `script.js`, `apps.json`, and `apks/` into **`build/`**, removing any deleted APKs.
-   - Commit and push the updated `apps.json` and `build/` directory back to the repository.
+### Option A: Large APKs (up to 2 GB) — GitHub Releases (Recommended)
 
-To **remove** an app, delete the `.apk` file from `apks/` on GitHub and commit. The Action removes it from `apps.json` and `build/apks/` automatically.
+GitHub's regular folder upload caps files at 25 MB, so use **Releases** for larger APKs right in your browser:
+
+1. Open your repository on GitHub.
+2. Click **Releases** (on the right side) → **Create a new release** (or **Draft a new release**).
+3. Enter a tag (e.g., `v1.0` or `apps-2026`) and title, then **drag and drop** your `.apk` file(s) into the **Attach binaries** box (up to **2 GB** per file).
+4. Click **Publish release**.
+5. Wait 15–30 seconds for the **Update APK Manifest & Build** GitHub Action to run—it automatically pulls your release APKs (name, exact size, date, and direct CDN download link) into `apps.json` and `build/`.
+
+To **remove** a release APK, edit or delete the release (or delete just that `.apk` asset) and the workflow updates the site automatically.
+
+### Option B: Small APKs (under 25 MB) — `apks/` Folder
+
+1. Open the **`apks/`** folder on GitHub.
+2. Click **Add file → Upload files**, drag and drop your `.apk` (for example, `My-Cool-App-v1.0.apk`), and click **Commit changes**.
+3. The GitHub Action scans `apks/`, extracts the app name (via `aapt2`/`aapt` when available, otherwise from the filename), calculates the exact file size, regenerates `apps.json`, and syncs everything into `build/`.
+
+To **remove** an app, delete the `.apk` file from `apks/` on GitHub and commit.
 
 ### Enable Workflow Push Permission (One-Time Setup)
 

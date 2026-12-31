@@ -45,7 +45,6 @@
         <nav class="site-nav" aria-label="Primary navigation">
           <a href="#catalog" class="nav-link">Catalog</a>
           <a href="#install-guide" class="nav-link">Install Guide</a>
-          <a href="#auto-update" class="nav-link">Auto-Update</a>
         </nav>
 
         <button type="button" class="btn-header" id="open-about-btn">
@@ -58,10 +57,11 @@
       <!-- Hero Section -->
       <section class="hero">
         <div class="container">
+          <p class="hero-kicker">All apps and this website are made by Garvit Gupta</p>
           <h1 class="hero-title">Android apps, ready for direct download.</h1>
           <p class="hero-subtitle">
-            Browse and install official APK builds published straight from the repository.
-            No app store clutter, no redirects — every release stays automatically up to date.
+            Browse and install official Android APK builds created and published by Garvit Gupta.
+            No app store clutter, no redirects — just clean, direct downloads.
           </p>
           <div class="hero-meta" id="hero-meta" aria-live="polite">
             <span id="stat-count">Loading catalog...</span>
@@ -164,9 +164,9 @@
                 <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
-            <h3 class="state-title" id="state-title">No APKs available yet</h3>
+            <h3 class="state-title" id="state-title">No apps available yet</h3>
             <p class="state-message" id="state-message">
-              Upload an <code>.apk</code> file to the <code>apks/</code> folder on GitHub and the catalog will update automatically.
+              New Android apps by Garvit Gupta will appear here as soon as they are published.
             </p>
             <button type="button" class="btn-secondary" id="state-action" hidden>
               Clear search
@@ -201,41 +201,6 @@
           </div>
         </div>
       </section>
-
-      <!-- Zero-Coding Auto-Update Overview -->
-      <section class="info-section" id="auto-update" aria-labelledby="auto-heading">
-        <div class="container">
-          <div class="auto-update-row">
-            <div class="auto-update-copy">
-              <h2 id="auto-heading" class="section-heading">Zero-coding automatic updates</h2>
-              <p class="section-copy">
-                This repository uses a built-in GitHub Actions workflow. Drag and drop any new
-                <code>.apk</code> file into the <code>apks/</code> folder and commit — the workflow
-                extracts its name, calculates the exact file size, regenerates <code>apps.json</code>,
-                and syncs the production bundle into <code>build/</code> automatically.
-              </p>
-            </div>
-            <div class="auto-update-meta">
-              <div class="meta-line">
-                <span class="meta-key">Source folder</span>
-                <code class="meta-value">apks/</code>
-              </div>
-              <div class="meta-line">
-                <span class="meta-key">Manifest</span>
-                <code class="meta-value">apps.json</code>
-              </div>
-              <div class="meta-line">
-                <span class="meta-key">Publish bundle</span>
-                <code class="meta-value">build/</code>
-              </div>
-              <div class="meta-line">
-                <span class="meta-key">Workflow</span>
-                <code class="meta-value">.github/workflows/update-apks.yml</code>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
     <!-- Footer with Prominent Creator Credit -->
@@ -243,7 +208,7 @@
       <div class="container footer-inner">
         <div class="footer-credit-block">
           <p class="footer-credit">All apps and this website are made by Garvit Gupta.</p>
-          <p class="footer-sub">Direct APK distribution · Powered by static HTML, CSS, JavaScript, and GitHub Actions.</p>
+          <p class="footer-sub">© 2026 Garvit Gupta · Direct Android APK downloads.</p>
         </div>
         <div class="footer-links">
           <a href="#catalog" class="footer-link">Catalog</a>
@@ -267,23 +232,9 @@
         <div class="modal-body">
           <p class="credit-callout">All apps and this website are made by Garvit Gupta.</p>
           <p class="modal-text">
-            Every APK listed in this catalog is hosted as a static release file in the repository and served
-            directly to your Android device with no third-party download wrappers or tracking scripts.
+            Every APK listed here is served directly to your Android device with no third-party
+            download wrappers, pop-ups, or tracking scripts.
           </p>
-          <div class="modal-details">
-            <div class="modal-detail-row">
-              <span>Adding a new app</span>
-              <span>Drop the <code>.apk</code> into <code>apks/</code> and commit on GitHub.</span>
-            </div>
-            <div class="modal-detail-row">
-              <span>Auto-sync target</span>
-              <span><code>apps.json</code> and <code>build/</code> update automatically.</span>
-            </div>
-            <div class="modal-detail-row">
-              <span>Compatible hosts</span>
-              <span>GitHub Pages, Vercel, Netlify, or any static file server.</span>
-            </div>
-          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-primary" id="modal-done-btn">Done</button>

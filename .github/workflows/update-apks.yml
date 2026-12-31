@@ -13,6 +13,11 @@ on:
       - "script.js"
       - "scripts/generate_manifest.py"
       - ".github/workflows/update-apks.yml"
+  release:
+    types:
+      - published
+      - edited
+      - deleted
   workflow_dispatch:
 
 permissions:
@@ -34,6 +39,8 @@ jobs:
           python-version: "3.12"
 
       - name: Generate apps.json and sync build folder
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/generate_manifest.py
 
       - name: Commit and push updated catalog

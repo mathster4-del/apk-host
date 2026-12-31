@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Generate apps.json from APK files in ./apks and sync the static site into ./build.
+Generate apps.json from both:
+  1. Local APK files inside ./apks
+  2. Published GitHub Release APK assets (supports files up to 2 GB)
 
 Zero external Python dependencies required. Optionally uses `aapt` or `aapt2`
 when available on PATH to read real application labels and version names directly
-from APK manifests, cleanly falling back to formatted filenames.
+from local APK manifests, cleanly falling back to formatted filenames.
 """
 
 from __future__ import annotations
@@ -14,6 +16,8 @@ import os
 import re
 import shutil
 import subprocess
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -168,8 +172,85 @@ def promote_root_build_apks() -> None:
             shutil.move(str(item), str(target))
 
 
-def build_manifest() -> List[Dict[str, object]]:
-    """Scan ./apks and return the sorted list of app metadata entries."""
+def fetch_github_release_apks() -> List[Dict[str, object]]:
+    """
+    Fetch .apk assets from published GitHub Releases for GITHUB_REPOSITORY.
+    Supports large APK files up to 2 GB without committing binaries to Git.
+    """
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not repo or "/" not in repo:
+        return []
+
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "apk-hub-manifest-generator",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    release_apps: List[Dict[str, object]] = []
+    page = 1
+
+    while True:
+        url = f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}"
+        request = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                releases = json.loads(response.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            print(f"Note: could not fetch GitHub Releases ({exc}); continuing with local apks/.")
+            break
+
+        if not isinstance(releases, list) or not releases:
+            break
+
+        for release in releases:
+            if not isinstance(release, dict) or release.get("draft"):
+                continue
+            tag = str(release.get("tag_name") or "").strip()
+            release_date = str(release.get("published_at") or release.get("created_at") or "")[:10]
+            assets = release.get("assets") or []
+
+            for asset in assets:
+                if not isinstance(asset, dict):
+                    continue
+                filename = str(asset.get("name") or "").strip()
+                if not filename.lower().endswith(".apk"):
+                    continue
+                download_url = str(asset.get("browser_download_url") or "").strip()
+                if not download_url.startswith("https://"):
+                    continue
+
+                size_bytes = int(asset.get("size") or 0)
+                updated_at = str(asset.get("updated_at") or release_date)[:10]
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", updated_at):
+                    updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+                name, version = parse_name_and_version_from_filename(filename)
+                entry: Dict[str, object] = {
+                    "name": name,
+                    "filename": filename,
+                    "size": format_size(size_bytes),
+                    "sizeBytes": size_bytes,
+                    "downloadUrl": download_url,
+                    "lastUpdated": updated_at,
+                }
+                final_version = version or tag.lstrip("vV") if re.match(r"^v?\d+(?:\.\d+)+$", tag, re.I) else version
+                if final_version:
+                    entry["version"] = final_version
+
+                release_apps.append(entry)
+
+        if len(releases) < 100:
+            break
+        page += 1
+
+    return release_apps
+
+
+def build_manifest() -> Tuple[List[Dict[str, object]], List[str]]:
+    """Scan ./apks and GitHub Releases, returning (apps, local_apk_filenames)."""
     APKS_DIR.mkdir(parents=True, exist_ok=True)
     promote_root_build_apks()
 
@@ -179,8 +260,13 @@ def build_manifest() -> List[Dict[str, object]]:
     )
 
     apps: List[Dict[str, object]] = []
+    local_filenames: List[str] = []
+    seen_filenames = set()
+
     for apk_path in apk_files:
         filename = apk_path.name
+        local_filenames.append(filename)
+        seen_filenames.add(filename.lower())
         size_bytes = apk_path.stat().st_size
         fallback_name, fallback_version = parse_name_and_version_from_filename(filename)
         aapt_name, aapt_version = extract_metadata_with_aapt(apk_path)
@@ -200,14 +286,21 @@ def build_manifest() -> List[Dict[str, object]]:
 
         apps.append(entry)
 
+    # Merge GitHub Release APKs (skip only if an identical filename is already in ./apks)
+    for release_entry in fetch_github_release_apks():
+        rel_filename = str(release_entry["filename"]).lower()
+        if rel_filename not in seen_filenames:
+            seen_filenames.add(rel_filename)
+            apps.append(release_entry)
+
     # Sort newest first, then alphabetically by app name.
     apps.sort(key=lambda item: str(item["name"]).lower())
     apps.sort(key=lambda item: str(item["lastUpdated"]), reverse=True)
-    return apps
+    return apps, local_filenames
 
 
-def sync_build_directory(apps: List[Dict[str, object]]) -> None:
-    """Mirror static site assets, apps.json, and apks/ into ./build."""
+def sync_build_directory(local_filenames: List[str]) -> None:
+    """Mirror static site assets, apps.json, and local apks/ into ./build."""
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
     BUILD_APKS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -220,9 +313,9 @@ def sync_build_directory(apps: List[Dict[str, object]]) -> None:
         if src.exists():
             shutil.copy2(src, BUILD_DIR / filename)
 
-    current_apks = {str(entry["filename"]) for entry in apps}
+    current_apks = set(local_filenames)
 
-    # Copy active APKs into build/apks/
+    # Copy active local APKs into build/apks/
     for apk_name in sorted(current_apks):
         src_apk = APKS_DIR / apk_name
         dst_apk = BUILD_APKS_DIR / apk_name
@@ -248,10 +341,10 @@ def sync_build_directory(apps: List[Dict[str, object]]) -> None:
 
 
 def main() -> None:
-    apps = build_manifest()
+    apps, local_filenames = build_manifest()
     MANIFEST_PATH.write_text(json.dumps(apps, indent=2) + "\n", encoding="utf-8")
-    sync_build_directory(apps)
-    print(f"Updated apps.json with {len(apps)} APK(s) and synced build/.")
+    sync_build_directory(local_filenames)
+    print(f"Updated apps.json with {len(apps)} APK(s) ({len(local_filenames)} local) and synced build/.")
 
 
 if __name__ == "__main__":

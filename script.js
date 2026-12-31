@@ -300,13 +300,13 @@ async function handleDownloadClick(event, app) {
   try {
     const response = await fetch(app.downloadUrl, { method: "HEAD" });
     if (!response.ok) {
-      showToast(`${app.filename || app.name} isn't uploaded to apks/ yet.`);
+      showToast(`This download for ${app.name} isn't available yet.`);
       return;
     }
     const contentType = (response.headers.get("content-type") || "").toLowerCase();
     // Vite dev server returns index.html with 200 OK for missing routes (SPA fallback).
     if (contentType.includes("text/html")) {
-      showToast(`Upload ${app.filename || app.name} to the apks/ folder to enable direct download.`);
+      showToast(`This download for ${app.name} isn't available yet.`);
       return;
     }
 
@@ -378,14 +378,14 @@ function buildAppCard(app) {
 
   const meta = document.createElement("p");
   meta.className = "app-meta";
-  const metaParts = [];
+  const metaParts = ["By Garvit Gupta"];
   if (app.version) {
     metaParts.push(app.version.startsWith("v") ? app.version : `v${app.version}`);
   }
   if (app.lastUpdated) {
-    metaParts.push(`Updated ${formatDate(app.lastUpdated)}`);
+    metaParts.push(formatDate(app.lastUpdated));
   }
-  meta.textContent = metaParts.length > 0 ? metaParts.join(" · ") : "Android APK";
+  meta.textContent = metaParts.join(" · ");
 
   titleGroup.append(titleRow, meta);
   header.append(icon, titleGroup);
@@ -458,7 +458,7 @@ function renderCatalog() {
     els.resultCount.textContent = "";
     showState({
       title: "Couldn't load the app list",
-      message: "Check that apps.json exists in the site root or build folder and try again.",
+      message: "Please try again in a moment.",
       actionLabel: "Retry",
       onAction: () => loadManifest(),
     });
@@ -468,9 +468,8 @@ function renderCatalog() {
   if (state.apps.length === 0) {
     els.resultCount.textContent = "0 apps";
     showState({
-      title: "No APKs found yet",
-      message:
-        "Upload an .apk file into the apks/ folder on GitHub and commit. GitHub Actions will automatically populate apps.json and sync build/.",
+      title: "No apps available yet",
+      message: "New Android apps by Garvit Gupta will appear here as soon as they are published.",
     });
     return;
   }
